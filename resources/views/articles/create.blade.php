@@ -19,14 +19,6 @@
                         <x-input-error class="mt-2" :messages="$errors->get('title')" />
                     </div>
 
-                    <!-- Slug -->
-                    <div class="mb-4">
-                        <x-input-label for="slug" :value="__('Slug')" />
-                        <x-text-input id="slug" name="slug" type="text" class="mt-1 block w-full"
-                            :value="old('slug')" required />
-                        <x-input-error class="mt-2" :messages="$errors->get('slug')" />
-                    </div>
-
                     <!-- Category Dropdown -->
                     <div class="mb-4">
                         <x-input-label for="category_id" :value="__('Category')" />
