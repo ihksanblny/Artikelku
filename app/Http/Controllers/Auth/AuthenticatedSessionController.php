@@ -34,12 +34,20 @@ class AuthenticatedSessionController extends Controller
 
         if (Auth::attempt([$login_type => $request->login, 'password' => $request->password], $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended(RouteServiceProvider::HOME);
+
+            $user = Auth::user();
+
+            if ($user->role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->route('dashboard');
         }
 
-        throw LoginRequest::withMessages([
+         // ✅ Kalau login gagal, balik lagi ke form login dengan pesan error
+        return back()->withErrors([
             'login' => __('auth.failed'),
-        ]);
+        ])->withInput($request->only('login'));
     }
 
     /**
