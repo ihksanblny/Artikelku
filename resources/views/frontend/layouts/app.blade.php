@@ -4,14 +4,19 @@
     <meta charset="UTF-8">
     <title>ArtikelKu - Reader</title>
     <link rel="icon" href="{{ asset('image/lolo.svg') }}">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
 </head>
-<body class="bg-gray-100 text-gray-800">
+<body class="bg-gray-50 text-gray-800 antialiased">
 
     @include('frontend.partials.navbar')
 
-    <main class="container mx-auto px-4 py-6">
+    <main>
         @yield('content')
     </main>
 

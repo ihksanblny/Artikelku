@@ -1,32 +1,163 @@
 @extends('frontend.layouts.app')
 
 @section('content')
-    <section class="bg-gray-50 min-h-screen py-8 px-2 sm:px-4 lg:px-0">
-        <div class="max-w-7xl mx-auto">
-            <h1 class="text-3xl font-bold text-gray-900 mb-6 text-center">📰 Artikel Terbaru</h1>
+    <div class="bg-gray-50 min-h-screen pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+            
+            {{-- Header & Search Section --}}
+            <div class="flex flex-col lg:flex-row justify-between items-end lg:items-center mb-12 gap-6">
+                <div class="max-w-2xl">
+                    <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                        Discover <span class="text-indigo-600">Insights</span> & <br> Creative Ideas.
+                    </h1>
+                    <p class="text-gray-500 mt-4 text-lg leading-relaxed">
+                        Explore the latest news, tutorials, and trends from our community of writers.
+                    </p>
+                </div>
+                
+                {{-- Modern Search Bar --}}
+                <form action="{{ route('frontend.index') }}" method="GET" class="relative w-full lg:w-[400px] group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <input type="text" name="search" value="{{ request('search') }}" 
+                           class="block w-full pl-11 pr-4 py-3.5 rounded-2xl border-gray-200 shadow-sm bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-300"
+                           placeholder="Search for articles, topics...">
+                </form>
+            </div>
 
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @forelse($articles as $article)
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition duration-200 p-5">
-                        <h2 class="text-xl font-semibold text-gray-900 mb-2">
-                            {{ $article->title }}
-                        </h2>
-                        <p class="text-gray-600 text-sm mb-4">
-                            {{ Str::limit(strip_tags($article->content), 100) }}
-                        </p>
-                        <a href="{{ route('articles.show', $article->slug) }}"
-                           class="inline-block text-blue-600 hover:text-blue-700 text-sm font-medium">
-                            Baca Selengkapnya →
+            {{-- Category Pills --}}
+            <div class="flex flex-wrap gap-3 mb-12 overflow-x-auto pb-4 scrollbar-hide">
+                <a href="{{ route('frontend.index') }}" 
+                   class="px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 border {{ !request('category') ? 'bg-gray-900 text-white border-gray-900 shadow-lg shadow-gray-900/20' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-gray-50' }}">
+                    All Stories
+                </a>
+                @foreach(\App\Models\Category::all() as $category)
+                    <a href="{{ route('frontend.index', ['category' => $category->slug]) }}" 
+                       class="px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 border {{ request('category') == $category->slug ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-600/20' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-gray-50' }}">
+                        {{ $category->name }}
+                    </a>
+                @endforeach
+            </div>
+
+            @if($articles->count() > 0)
+                {{-- Hero Section (Only on Page 1) --}}
+                @if($articles->currentPage() == 1)
+                    @php $featured = $articles->first(); @endphp
+                    <div class="relative w-full h-[500px] md:h-[600px] rounded-[2rem] overflow-hidden shadow-2xl mb-20 group cursor-pointer">
+                        <a href="{{ route('articles.show', $featured->slug) }}" class="block w-full h-full">
+                            {{-- Background Image --}}
+                            @if($featured->thumbnail)
+                                <img src="{{ asset('storage/' . $featured->thumbnail) }}" alt="{{ $featured->title }}" class="w-full h-full object-cover transition duration-1000 group-hover:scale-105">
+                            @else
+                                <div class="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900"></div>
+                            @endif
+                            
+                            {{-- Overlay Gradient --}}
+                            <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-500"></div>
+
+
+                            {{-- Content --}}
+                            <div class="absolute bottom-0 left-0 p-8 md:p-16 w-full lg:w-3/4">
+                                <div class="flex items-center gap-3 mb-6 opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-100">
+                                    <span class="px-4 py-1.5 bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg">
+                                        {{ $featured->category->name ?? 'Featured' }}
+                                    </span>
+                                    <span class="text-gray-300 text-sm font-medium border-l border-gray-500 pl-3">
+                                        {{ \Carbon\Carbon::parse($featured->published_at)->format('F d, Y') }}
+                                    </span>
+                                </div>
+                                
+                                <h2 class="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight drop-shadow-sm">
+                                    {{ $featured->title }}
+                                </h2>
+
+                                {{-- Author Name Below Title --}}
+                                <div class="text-white/80 text-lg font-medium mb-6 flex items-center gap-2">
+                                    <span>Written by</span>
+                                    <span class="text-white font-bold border-b-2 border-indigo-500 pb-0.5">{{ $featured->user->username }}</span>
+                                </div>
+                                
+                            </div>
                         </a>
                     </div>
-                @empty
-                    <p class="text-gray-600 col-span-full text-center">Belum ada artikel yang tersedia.</p>
-                @endforelse
-            </div>
+                @endif
 
-            <div class="mt-10">
-                {{ $articles->links() }}
-            </div>
+                {{-- Articles Grid --}}
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+                    @foreach($articles as $index => $article)
+                        {{-- Skip first item on page 1 because it's already shown in Hero --}}
+                        @if($articles->currentPage() == 1 && $index == 0) @continue @endif
+
+                        <article class="group flex flex-col h-full">
+                            {{-- Image Container --}}
+                            <div class="relative aspect-[4/3] rounded-2xl overflow-hidden mb-5 shadow-sm">
+                                <a href="{{ route('articles.show', $article->slug) }}">
+                                    @if($article->thumbnail)
+                                        <img src="{{ asset('storage/' . $article->thumbnail) }}" alt="{{ $article->title }}" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                                    @else
+                                        <div class="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400">
+                                            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                        </div>
+                                    @endif
+                                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+                                </a>
+                                <div class="absolute top-4 left-4">
+                                    <span class="px-3 py-1 bg-white/95 backdrop-blur text-gray-900 text-xs font-bold rounded-full shadow-sm border border-gray-100">
+                                        {{ $article->category->name ?? 'General' }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {{-- Content --}}
+                            <div class="flex flex-col flex-grow">
+                                <div class="flex items-center gap-2 text-xs text-gray-500 mb-3 font-medium">
+                                    <span>{{ \Carbon\Carbon::parse($article->published_at)->format('M d, Y') }}</span>
+                                    <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                                    <span>{{ $article->user->name }}</span>
+                                </div>
+
+                                <h3 class="text-xl font-bold text-gray-900 mb-3 leading-snug group-hover:text-indigo-600 transition-colors duration-300">
+                                    <a href="{{ route('articles.show', $article->slug) }}">
+                                        {{ $article->title }}
+                                    </a>
+                                </h3>
+                                
+                                <p class="text-gray-500 text-sm leading-relaxed line-clamp-3 mb-4">
+                                    {{ $article->excerpt ?? Str::limit(strip_tags($article->content), 120) }}
+                                </p>
+                                
+                                <div class="mt-auto pt-4">
+                                    <a href="{{ route('articles.show', $article->slug) }}" class="inline-flex items-center text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition-colors group/link">
+                                        Read Article
+                                        <svg class="w-4 h-4 ml-1 transform group-hover/link:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                                        </svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+
+                <div class="mt-20">
+                    {{ $articles->links() }}
+                </div>
+
+            @else
+                <div class="flex flex-col items-center justify-center py-24 text-center">
+                    <div class="bg-indigo-50 w-24 h-24 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-10 h-10 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">No articles found</h3>
+                    <p class="text-gray-500 max-w-md mx-auto mb-8">We couldn't find any articles matching your search. Try different keywords or browse all categories.</p>
+                    <a href="{{ route('frontend.index') }}" class="px-8 py-3 bg-indigo-600 text-white rounded-full font-semibold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/20">
+                        View All Articles
+                    </a>
+                </div>
+            @endif
         </div>
-    </section>
+    </div>
 @endsection
