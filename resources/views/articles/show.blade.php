@@ -1,11 +1,6 @@
-<x-app-layout>
-    {{-- Header halaman, menampilkan judul artikel --}}
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight truncate">
-            {{ $article->title }}
-        </h2>
-    </x-slot>
+@extends('frontend.layouts.app')
 
+@section('content')
     <div class="py-8">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white shadow-sm sm:rounded-lg p-6 md:p-8">
@@ -48,15 +43,53 @@
                     {!! nl2br(e($article->content)) !!}
                 </div>
                 
-                {{-- Menggunakan 'prose' akan menghilangkan kebutuhan nl2br dan e() jika konten disimpan sebagai HTML dari editor WYSIWYG.
-                     Jika konten adalah plain text, gunakan yang ini: --}}
-                {{-- <div class="text-base text-gray-800 leading-relaxed whitespace-pre-line break-words mb-8">
-                    {!! nl2br(e($article->content)) !!}
-                </div> --}}
+                {{-- Bagian Komentar --}}
+                <div class="mt-12 border-t pt-8">
+                    <h3 class="text-2xl font-bold mb-6">Komentar ({{ $article->comments->count() }})</h3>
 
+                    {{-- Form Komentar --}}
+                    @auth
+                        <form action="{{ route('comments.store', $article->id) }}" method="POST" class="mb-8">
+                            @csrf
+                            <div class="mb-4">
+                                <label for="content" class="block text-sm font-medium text-gray-700 mb-1">Tulis Komentar</label>
+                                <textarea name="content" id="content" rows="3" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="Apa pendapatmu tentang artikel ini?" required></textarea>
+                            </div>
+                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">
+                                Kirim Komentar
+                            </button>
+                        </form>
+                    @else
+                        <div class="bg-gray-50 p-4 rounded-lg mb-8 text-center">
+                            <p class="text-gray-600">Silakan <a href="{{ route('login') }}" class="text-blue-600 hover:underline font-semibold">Login</a> untuk menulis komentar.</p>
+                        </div>
+                    @endauth
+
+                    {{-- Daftar Komentar --}}
+                    <div class="space-y-6">
+                        @forelse($article->comments()->latest()->get() as $comment)
+                            <div class="flex space-x-4">
+                                <div class="flex-shrink-0">
+                                    <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-bold">
+                                        {{ strtoupper(substr($comment->name, 0, 1)) }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex items-center space-x-2">
+                                        <h4 class="font-bold text-gray-900">{{ $comment->name }}</h4>
+                                        <span class="text-xs text-gray-500">{{ $comment->created_at->diffForHumans() }}</span>
+                                    </div>
+                                    <p class="text-gray-700 mt-1">{{ $comment->content }}</p>
+                                </div>
+                            </div>
+                        @empty
+                            <p class="text-gray-500 italic">Belum ada komentar. Jadilah yang pertama!</p>
+                        @endforelse
+                    </div>
+                </div>
 
                 {{-- Link Kembali --}}
-                <div>
+                <div class="mt-8">
                     <a href="{{ route('articles.index') }}"
                        class="inline-flex items-center text-indigo-600 hover:text-indigo-800 hover:underline text-sm font-medium">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -68,4 +101,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+@endsection

@@ -14,7 +14,7 @@
                         <p class="text-gray-600 text-sm mb-4">
                             {{ Str::limit(strip_tags($article->content), 100) }}
                         </p>
-                        <a href="{{ route('articles.show', $article->id) }}"
+                        <a href="{{ route('articles.show', $article->slug) }}"
                            class="inline-block text-blue-600 hover:text-blue-700 text-sm font-medium">
                             Baca Selengkapnya →
                         </a>

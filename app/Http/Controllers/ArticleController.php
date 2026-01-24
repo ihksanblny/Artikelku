@@ -102,6 +102,24 @@ class ArticleController extends Controller
     }
 
     /**
+     * Preview article for admin/writer (Dashboard Layout).
+     */
+    public function preview(Article $article)
+    {
+        $user = Auth::user();
+
+        // Cek hak akses (sama seperti edit)
+        if (!(
+            in_array($user->role, ['admin', 'editor']) ||
+            ($user->role === 'writer' && $article->user_id === $user->id)
+        )) {
+            abort(403, 'Unauthorized');
+        }
+
+        return view('articles.preview', compact('article'));
+    }
+
+    /**
      * Show the form for editing the specified article.
      */
     public function edit(Article $article)

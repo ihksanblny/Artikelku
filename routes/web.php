@@ -10,9 +10,10 @@ use Illuminate\Support\Facades\Route;
 // Hakim - Controller akses publik
 use App\Http\Controllers\FrontendController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+
+// Hakim
+// Homepage /artikel publik
+Route::get('/', [FrontendController::class, 'index'])->name('frontend.index');
 
 /*
 |--------------------------------------------------------------------------
@@ -64,10 +65,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/articles/{article}/edit', [ArticleController::class, 'edit'])->name('articles.edit');
     Route::put('/articles/{article}', [ArticleController::class, 'update'])->name('articles.update');
     Route::delete('/articles/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy');
+    // Preview Route (Dashboard Layout)
+    Route::get('/articles/{article:slug}/preview', [ArticleController::class, 'preview'])->name('articles.preview');
 });
 
 // 🔓 Public show by slug (paling bawah supaya tidak tabrakan)
+// 🔓 Public show by slug (paling bawah supaya tidak tabrakan)
 Route::get('/articles/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
+
+// 💬 Komentar (Hanya Login)
+Route::post('/articles/{article}/comments', [App\Http\Controllers\CommentController::class, 'store'])
+    ->middleware('auth')
+    ->name('comments.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -83,6 +92,5 @@ Route::middleware(['auth'])->group(function () {
 
 require __DIR__.'/auth.php';
 
-// Hakim
-// Homepage /artikel publik
-Route::get('/home', [FrontendController::class, 'index'])->name('frontend.index');
+
+

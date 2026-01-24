@@ -42,7 +42,7 @@
                                     {{-- Tombol Aksi (Details, Edit, Delete) dibuat simetris --}}
                                     <div class="flex items-center space-x-4">
                                         {{-- Tautan Detail --}}
-                                        <a href="{{ route('articles.show', $article->slug) }}"
+                                        <a href="{{ route('articles.preview', $article->slug) }}"
                                            class="text-sm font-medium text-blue-600 hover:underline">Details</a>
 
                                         {{-- Tautan Edit --}}

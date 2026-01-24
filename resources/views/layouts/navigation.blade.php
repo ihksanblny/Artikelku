@@ -12,7 +12,7 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                     @if(Auth::check() && Auth::user()->role === 'admin')
+                    @if(Auth::check() && Auth::user()->role === 'admin')
                         {{-- Jika admin, arahkan ke dashboard admin --}}
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
                             {{ __('Admin Dashboard') }}
@@ -23,6 +23,11 @@
                             {{ __('Dashboard') }}
                         </x-nav-link>
                     @endif
+                    
+                    {{-- Link Beranda untuk semua user --}}
+                    <x-nav-link :href="route('frontend.index')" :active="request()->routeIs('frontend.index')">
+                        {{ __('Beranda') }}
+                    </x-nav-link>
                     <x-nav-link :href="route('articles.index')" :active="request()->routeIs('articles.*')">
                         {{ __('Articles') }}
                     </x-nav-link>

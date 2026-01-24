@@ -46,5 +46,11 @@ class Article extends Model
     {
         return $this->belongsTo(Category::class);
     }
+
+    // Relasi ke Komentar
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
 }
 
