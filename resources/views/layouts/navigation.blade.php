@@ -37,13 +37,15 @@
                         <x-slot name="trigger">
                             <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
                                 <div class="flex items-center space-x-2">
-                                    @if(Auth::user()->avatar)
-                                        <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="w-8 h-8 rounded-full object-cover" alt="avatar">
-                                    @else
-                                        <span class="inline-block w-8 h-8 rounded-full bg-gray-300 text-center text-sm font-bold text-white">
-                                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                        </span>
-                                    @endif
+                                    <div class="relative w-8 h-8 rounded-full overflow-hidden bg-gray-100">
+                                        @if(Auth::user()->avatar)
+                                            <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="w-full h-full object-cover" alt="avatar">
+                                        @else
+                                            <span class="flex w-full h-full items-center justify-center bg-gray-300 text-sm font-bold text-white">
+                                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                            </span>
+                                        @endif
+                                    </div>
                                     <span>{{ Auth::user()->username }}</span>
                                 </div>
                                 <div class="ms-1">
@@ -106,13 +108,15 @@
             @if(Auth::check())
                 <div class="px-4">
                     <div class="flex items-center space-x-2 mt-2">
-                        @if(Auth::user()->avatar)
-                            <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="w-8 h-8 rounded-full object-cover" alt="avatar">
-                        @else
-                            <span class="inline-block w-8 h-8 rounded-full bg-gray-300 text-center text-sm font-bold text-white">
-                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                            </span>
-                        @endif
+                        <div class="relative w-8 h-8 rounded-full overflow-hidden bg-gray-100">
+                            @if(Auth::user()->avatar)
+                                <img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="w-full h-full object-cover" alt="avatar">
+                            @else
+                                <span class="flex w-full h-full items-center justify-center bg-gray-300 text-sm font-bold text-white">
+                                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                </span>
+                            @endif
+                        </div>
                         <div class="text-gray-800 font-medium">{{ Auth::user()->username }}</div>
                     </div>
                     <div class="text-sm text-gray-500">{{ Auth::user()->email }}</div>
