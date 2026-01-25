@@ -19,8 +19,8 @@ class CommentController extends Controller
         // Simpan komentar
         Comment::create([
             'article_id' => $article->id,
-            'user_id' => Auth::id(), // Bisa null jika guest (tapi kita batasi login dulu di view)
-            'name' => Auth::check() ? Auth::user()->name : 'Guest',
+            'user_id' => Auth::id(),
+            'name' => Auth::check() ? (Auth::user()->name ?? Auth::user()->username) : 'Guest',
             'content' => $request->content,
         ]);
 

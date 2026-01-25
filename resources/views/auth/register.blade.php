@@ -1,67 +1,91 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data">
+    <a href="{{ url('/') }}" class="inline-flex items-center text-sm text-gray-500 hover:text-indigo-600 transition-colors mb-8 group">
+        <svg class="w-4 h-4 mr-1 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Back to Home
+    </a>
+
+    <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-900">Create Account</h2>
+        <p class="text-gray-500 mt-2">Join us and start your journey.</p>
+    </div>
+
+    <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data" class="space-y-5">
         @csrf
 
         <!-- Username -->
         <div>
-            <x-input-label for="username" :value="__('Username')" />
-            <x-text-input id="username" class="block mt-1 w-full" type="text" name="username" :value="old('username')" required autofocus />
+            <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+            <input id="username" type="text" name="username" value="{{ old('username') }}" required autofocus 
+                   class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none text-gray-900 placeholder-gray-400"
+                   placeholder="johndoe">
             <x-input-error :messages="$errors->get('username')" class="mt-2" />
         </div>
 
         <!-- Email -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required />
+        <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required 
+                   class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none text-gray-900 placeholder-gray-400"
+                   placeholder="john@example.com">
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <!-- Role -->
-        <div class="mt-4">
-            <x-input-label for="role" :value="__('Register as')" />
-            <select name="role" id="role" required class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                <option value="writer" {{ old('role') == 'writer' ? 'selected' : '' }}>Writer</option>
-                <option value="reader" {{ old('role') == 'reader' ? 'selected' : '' }}>Reader</option>
-            </select>
+        <div>
+            <label for="role" class="block text-sm font-medium text-gray-700 mb-1">I want to be a</label>
+            <div class="grid grid-cols-2 gap-4">
+                <label class="cursor-pointer">
+                    <input type="radio" name="role" value="reader" class="peer sr-only" {{ old('role', 'reader') == 'reader' ? 'checked' : '' }}>
+                    <div class="p-3 text-center rounded-xl border-2 border-gray-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition-all hover:border-gray-300">
+                        <span class="font-bold block">Reader</span>
+                        <span class="text-xs text-gray-500">Read & Comment</span>
+                    </div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="role" value="writer" class="peer sr-only" {{ old('role') == 'writer' ? 'checked' : '' }}>
+                    <div class="p-3 text-center rounded-xl border-2 border-gray-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition-all hover:border-gray-300">
+                        <span class="font-bold block">Writer</span>
+                        <span class="text-xs text-gray-500">Write Articles</span>
+                    </div>
+                </label>
+            </div>
             <x-input-error :messages="$errors->get('role')" class="mt-2" />
         </div>
 
-        <!-- Bio -->
-        <div class="mt-4">
-            <x-input-label for="bio" :value="__('Bio')" />
-            <textarea name="bio" id="bio" rows="3" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">{{ old('bio') }}</textarea>
+        <!-- Bio (Optional) -->
+        <div>
+            <label for="bio" class="block text-sm font-medium text-gray-700 mb-1">Bio (Optional)</label>
+            <textarea name="bio" id="bio" rows="2" 
+                      class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none text-gray-900 placeholder-gray-400"
+                      placeholder="Tell us a bit about yourself...">{{ old('bio') }}</textarea>
             <x-input-error :messages="$errors->get('bio')" class="mt-2" />
         </div>
 
-        <!-- Avatar -->
-        <div class="mt-4">
-            <x-input-label for="avatar" :value="__('Avatar (optional)')" />
-            <input id="avatar" type="file" name="avatar" accept="image/*" class="block mt-1 w-full text-sm text-gray-500" />
-            <x-input-error :messages="$errors->get('avatar')" class="mt-2" />
-        </div>
-
         <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <input id="password" type="password" name="password" required 
+                       class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none text-gray-900 placeholder-gray-400"
+                       placeholder="••••••••">
+            </div>
+            <div>
+                <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                <input id="password_confirmation" type="password" name="password_confirmation" required 
+                       class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none text-gray-900 placeholder-gray-400"
+                       placeholder="••••••••">
+            </div>
         </div>
+        <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required />
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
+        <button type="submit" class="w-full py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/20 transition-all transform hover:-translate-y-0.5 mt-4">
+            Create Account
+        </button>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ml-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <p class="text-center text-sm text-gray-500 mt-8">
+            Already have an account? 
+            <a href="{{ route('login') }}" class="font-bold text-indigo-600 hover:text-indigo-800 transition-colors">Sign in</a>
+        </p>
     </form>
 </x-guest-layout>
