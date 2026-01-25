@@ -98,7 +98,16 @@ class ArticleController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        return view('articles.show', compact('article'));
+        // Ambil artikel terkait (kategori sama, kecuali artikel ini)
+        $relatedArticles = Article::where('category_id', $article->category_id)
+            ->where('id', '!=', $article->id)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('articles.show', compact('article', 'relatedArticles'));
     }
 
     /**
