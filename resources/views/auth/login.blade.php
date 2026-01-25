@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <x-slot name="title">Login</x-slot>
     <a href="{{ url('/') }}" class="inline-flex items-center text-sm text-gray-500 hover:text-indigo-600 transition-colors mb-8 group">
         <svg class="w-4 h-4 mr-1 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
         Back to Home
