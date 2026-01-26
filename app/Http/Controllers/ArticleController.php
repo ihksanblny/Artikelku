@@ -14,31 +14,56 @@ class ArticleController extends Controller
     /**
      * Display a listing of the articles.
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
+        $query = Article::with('category', 'user');
 
-        // Reader (guest atau login tanpa akses khusus)
+        // 1. Base Filtering based on Role
         if (!$user || $user->role === 'reader') {
-            $articles = Article::with('category', 'user')
-                ->whereNotNull('published_at')
-                ->where('published_at', '<=', now())
-                ->latest()
-                ->paginate(10);
+             // Reader only sees published
+            $query->whereNotNull('published_at')->where('published_at', '<=', now());
+        } elseif ($user->role === 'writer') {
+            // Writer sees own articles
+            $query->where('user_id', $user->id);
         }
-        // Admin & Editor -> lihat semua
-        elseif (in_array($user->role, ['admin', 'editor'])) {
-            $articles = Article::with('category', 'user')->latest()->paginate(10);
-        }
-        // Writer -> hanya artikel miliknya
-        else {
-            $articles = Article::with('category')
-                ->where('user_id', $user->id)
-                ->latest()
-                ->paginate(10);
+        // Admin/Editor sees everything by default
+
+        // 2. Search Filter
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
         }
 
-        return view('articles.index', compact('articles', 'user'));
+        // 3. Category Filter
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->category);
+        }
+
+        // 4. Status Filter
+        if ($request->filled('status')) {
+            if ($request->status === 'published') {
+                $query->whereNotNull('published_at')->where('published_at', '<=', now());
+            } elseif ($request->status === 'draft') {
+                $query->where(function($q) {
+                    $q->whereNull('published_at')->orWhere('published_at', '>', now());
+                });
+            }
+        }
+
+        // 5. Author Filter (Admin/Editor only)
+        if ($user && in_array($user->role, ['admin', 'editor']) && $request->filled('author')) {
+            $query->where('user_id', $request->author);
+        }
+
+        $articles = $query->latest()->paginate(9)->withQueryString();
+        $categories = Category::all();
+        
+        // For Author dropdown (Admin only)
+        $authors = ($user && in_array($user->role, ['admin', 'editor'])) 
+            ? \App\Models\User::whereIn('role', ['writer', 'editor', 'admin'])->get() 
+            : [];
+
+        return view('articles.index', compact('articles', 'user', 'categories', 'authors'));
     }
 
     /**
@@ -75,6 +100,12 @@ class ArticleController extends Controller
         ]);
 
         $data = $request->only(['title','excerpt','content','category_id','published_at']);
+        
+        // Jika user adalah WRITER, paksa published_at jadi NULL (butuh approval admin)
+        if ($user->role === 'writer') {
+            $data['published_at'] = null;
+        }
+
         $data['user_id'] = $user->id;
         $data['slug'] = Str::slug($request->title) . '-' . uniqid();
 
@@ -84,7 +115,11 @@ class ArticleController extends Controller
 
         Article::create($data);
 
-        return redirect()->route('articles.index')->with('success', 'Article created successfully.');
+        $message = ($user->role === 'writer') 
+            ? 'Article submitted for review.' 
+            : 'Article created successfully.';
+
+        return redirect()->route('articles.index')->with('success', $message);
     }
 
     /**
@@ -181,6 +216,11 @@ class ArticleController extends Controller
 
         $data = $request->only(['title','excerpt','content','category_id','published_at']);
 
+        // Jika user adalah WRITER, paksa published_at jadi NULL (re-approval jika diedit)
+        if ($user->role === 'writer') {
+            $data['published_at'] = null;
+        }
+
         if ($request->hasFile('thumbnail')) {
             if ($article->thumbnail) {
                 Storage::disk('public')->delete($article->thumbnail);
@@ -190,7 +230,11 @@ class ArticleController extends Controller
 
         $article->update($data);
 
-        return redirect()->route('articles.index')->with('success', 'Article updated successfully.');
+        $message = ($user->role === 'writer') 
+            ? 'Article updated and submitted for review.' 
+            : 'Article updated successfully.';
+
+        return redirect()->route('articles.index')->with('success', $message);
     }
 
     /**

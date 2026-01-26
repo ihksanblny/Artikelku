@@ -21,7 +21,23 @@ Route::get('/', [FrontendController::class, 'index'])->name('frontend.index');
 |--------------------------------------------------------------------------
 */
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $user = Auth::user();
+    
+    // Statistik untuk Writer/Admin
+    $articlesCount = \App\Models\Article::where('user_id', $user->id)->count();
+    
+    // Hitung total komentar di artikel milik user ini
+    $commentsCount = \App\Models\Comment::whereHas('article', function($q) use ($user) {
+        $q->where('user_id', $user->id);
+    })->count();
+
+    // Artikel terbaru
+    $recentArticles = \App\Models\Article::where('user_id', $user->id)
+        ->latest()
+        ->take(5)
+        ->get();
+
+    return view('dashboard', compact('articlesCount', 'commentsCount', 'recentArticles'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 /*
@@ -47,7 +63,18 @@ Route::get('/articles', [ArticleController::class, 'index'])->name('articles.ind
 // Admin saja
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', function () {
-        return view('admin.dashboard');
+        // Statistik Global
+        $totalUsers = \App\Models\User::count();
+        $totalArticles = \App\Models\Article::count();
+        $pendingArticlesCount = \App\Models\Article::whereNull('published_at')->count();
+
+        // Artikel yang butuh approval (Pending)
+        $pendingArticles = \App\Models\Article::with('user', 'category')
+            ->whereNull('published_at')
+            ->latest()
+            ->get();
+
+        return view('admin.dashboard', compact('totalUsers', 'totalArticles', 'pendingArticlesCount', 'pendingArticles'));
     })->name('dashboard');
 
     // Kelola User
@@ -55,6 +82,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Promote user (tambahan manual)
     Route::put('/users/{id}/promote', [AdminUserController::class, 'promote'])->name('users.promote');
+
+    // Approve Article
+    Route::put('/articles/{id}/approve', [AdminArticleController::class, 'approve'])->name('articles.approve');
 });
 
 
@@ -91,6 +121,3 @@ Route::middleware(['auth'])->group(function () {
 });
 
 require __DIR__.'/auth.php';
-
-
-

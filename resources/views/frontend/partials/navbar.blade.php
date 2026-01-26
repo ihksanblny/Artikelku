@@ -45,8 +45,13 @@
                 {{-- Auth Buttons --}}
                 <div class="flex items-center gap-3 pl-2 border-l border-gray-200">
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-semibold rounded-full hover:bg-gray-800 transition-all shadow-md hover:shadow-lg">
-                            <span>Dashboard</span>
+                        @if(Auth::user()->role === 'admin')
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-semibold rounded-full hover:bg-gray-800 transition-all shadow-md hover:shadow-lg">
+                                <span>Admin Dashboard</span>
+                        @else
+                            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-semibold rounded-full hover:bg-gray-800 transition-all shadow-md hover:shadow-lg">
+                                <span>Dashboard</span>
+                        @endif
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
                         </a>
                     @else
