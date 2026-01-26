@@ -98,8 +98,14 @@ class ArticleController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        // Ambil artikel terkait (kategori sama, kecuali artikel ini)
-        $relatedArticles = Article::where('category_id', $article->category_id)
+        // Eager Load Komentar (supaya tidak query ulang di view)
+        $article->load(['comments' => function ($query) {
+            $query->latest();
+        }]);
+
+        // Ambil artikel terkait (kategori sama, kecuali artikel ini) + Eager Load Category
+        $relatedArticles = Article::with('category')
+            ->where('category_id', $article->category_id)
             ->where('id', '!=', $article->id)
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())

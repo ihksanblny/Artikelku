@@ -146,7 +146,7 @@
                 @endauth
 
                 <div class="space-y-8">
-                    @forelse($article->comments()->latest()->get() as $comment)
+                    @forelse($article->comments as $comment)
                         <div class="flex gap-4 group">
                             <div class="flex-shrink-0">
                                 <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-md">

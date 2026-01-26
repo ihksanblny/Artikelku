@@ -75,7 +75,7 @@ Route::get('/articles/{article:slug}', [ArticleController::class, 'show'])->name
 
 // 💬 Komentar (Hanya Login)
 Route::post('/articles/{article}/comments', [App\Http\Controllers\CommentController::class, 'store'])
-    ->middleware('auth')
+    ->middleware(['auth', 'throttle:6,1'])
     ->name('comments.store');
 
 /*
